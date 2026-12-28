@@ -12,6 +12,11 @@ setup() {
     export PATH="$BATS_TEST_DIRNAME/stubs:$PATH"
 }
 
+run_block_ansible_galaxy() {
+    run --separate-stderr uv run --no-project --with 'PyYAML>=6,<7' \
+        "$REPO_ROOT/hooks/block_ansible_galaxy.py" "$@"
+}
+
 @test "check-zero-width-spaces: flags U+200B as file:line and exits 1" {
     printf 'a\u200bb\n' > "$BATS_TEST_TMPDIR/bad.txt"
 
@@ -126,8 +131,7 @@ roles:
     version: fedcba9876543210fedcba9876543210fedcba98
 YAML
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 0 ]
     [ -z "$stderr" ]
@@ -140,8 +144,7 @@ roles:
     version: 8.0.1
 YAML
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 1 ]
     [[ "$stderr" == *"requirements.yml: roles[0] (geerlingguy.docker): missing required field 'name'"* ]]
@@ -156,8 +159,7 @@ collections:
   - name: community.general
 YAML
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 1 ]
     [[ "$stderr" == *"collections[0] (community.general): type must be 'git'"* ]]
@@ -174,8 +176,7 @@ collections:
     version: v1.0.0
 YAML
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 1 ]
     [[ "$stderr" == *"collections[0] (ansible.posix): version must be a 40-character lowercase hex commit hash (got 'v1.0.0')"* ]]
@@ -195,8 +196,7 @@ roles:
     version: fedcba9876543210fedcba9876543210fedcba98
 YAML
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 1 ]
     [[ "$stderr" == *"collections[0] (ansible.posix): type must be 'git' (got 'galaxy')"* ]]
@@ -225,8 +225,7 @@ roles:
     version: fedcba9876543210fedcba9876543210fedcba98
 YAML
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 1 ]
     [[ "$stderr" == *"collections[1] (ansible.posix): duplicate collection name 'ansible.posix'"* ]]
@@ -247,7 +246,7 @@ roles:
     version: 8.0.1
 YAML
 
-    run --separate-stderr "$REPO_ROOT/hooks/block-ansible-galaxy.sh" \
+    run_block_ansible_galaxy \
         "$BATS_TEST_TMPDIR/good.yml" "$BATS_TEST_TMPDIR/bad.yml"
 
     [ "$status" -eq 1 ]
@@ -258,8 +257,7 @@ YAML
 @test "block-ansible-galaxy: skips YAML without collections or roles" {
     printf 'foo: bar\n' > "$BATS_TEST_TMPDIR/requirements.yml"
 
-    run --separate-stderr \
-        "$REPO_ROOT/hooks/block-ansible-galaxy.sh" "$BATS_TEST_TMPDIR/requirements.yml"
+    run_block_ansible_galaxy "$BATS_TEST_TMPDIR/requirements.yml"
 
     [ "$status" -eq 0 ]
     [ -z "$stderr" ]

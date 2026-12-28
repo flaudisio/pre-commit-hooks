@@ -33,7 +33,6 @@ The steps are the same for both runners; substitute `prek` for `pre-commit` wher
    - [Hadolint](https://github.com/hadolint/hadolint/releases) (for `hadolint`)
    - [Nomad](https://developer.hashicorp.com/nomad/install) (for `nomad-fmt`)
    - [Packer](https://developer.hashicorp.com/packer/install) (for `packer-validate`)
-   - [yq](https://github.com/mikefarah/yq/#install) (for `block-ansible-galaxy`)
 
 1. Enable the hook. With pre-commit, globally for future repos:
 

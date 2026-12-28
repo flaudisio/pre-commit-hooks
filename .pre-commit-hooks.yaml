@@ -2,8 +2,9 @@
 - id: block-ansible-galaxy
   name: Block Ansible Galaxy
   description: Require Ansible collections and roles to use Git sources pinned to commit hashes.
-  entry: hooks/block-ansible-galaxy.sh
-  language: script
+  entry: block-ansible-galaxy
+  language: python
+  additional_dependencies: ["PyYAML>=6,<7"]
   files: (^|/)requirements\.ya?ml$
   types: [file, yaml]
 
