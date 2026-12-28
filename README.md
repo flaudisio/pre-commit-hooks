@@ -6,6 +6,9 @@ Miscellaneous hooks for [pre-commit](https://pre-commit.com/) and
 
 ## Hooks available
 
+- `block-ansible-galaxy` - Require Ansible `requirements.yml` collections and roles to use Git
+  sources pinned to commit hashes instead of Ansible Galaxy.
+
 - `check-zero-width-spaces` - Forbid files which have one or more zero width spaces (U+200B).
 
 - `hadolint` - Run [Hadolint](https://github.com/hadolint/hadolint) on Dockerfiles.
