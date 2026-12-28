@@ -79,7 +79,7 @@ try_repo() {
     done
 }
 
-@test "manifest: block-ansible-galaxy runs on requirements.yml/.yaml only" {
+@test "manifest: check-ansible-galaxy-requirements runs on requirements.yml/.yaml only" {
     mkdir -p "$work/sub"
     cat > "$work/requirements.yml" <<'YAML'
 roles:
@@ -99,7 +99,7 @@ YAML
     cd "$work" || return 1
 
     for runner in "${RUNNERS[@]}"; do
-        try_repo "$runner" block-ansible-galaxy
+        try_repo "$runner" check-ansible-galaxy-requirements
         [ "$status" -eq 1 ]
         [[ "$output$stderr" == *"requirements.yml"* ]]
         [[ "$output$stderr" == *"sub/requirements.yaml"* ]]
