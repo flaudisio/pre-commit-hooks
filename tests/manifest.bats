@@ -1,5 +1,7 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
+
 # Manifest wiring: both runners install the hooks from .pre-commit-hooks.yaml
 # in a scratch repository, so the types/files filters are exercised for real.
 
@@ -22,7 +24,7 @@ commit_fixtures() {
 }
 
 try_repo() {
-    run "$1" try-repo "$REPO_ROOT" "$2" --all-files --color never
+    run --separate-stderr "$1" try-repo "$REPO_ROOT" "$2" --all-files --color never
 }
 
 @test "manifest: check-zero-width-spaces fails on U+200B" {
@@ -89,5 +91,33 @@ try_repo() {
         [ "$status" -eq 0 ]
         [ "$( grep -c 'main.json' "$STUB_LOG" )" -eq 1 ]
         [ "$( grep -c 'notes.txt' "$STUB_LOG" )" -eq 0 ]
+    done
+}
+
+@test "manifest: block-ansible-galaxy runs on requirements.yml/.yaml only" {
+    mkdir -p "$work/sub"
+    cat > "$work/requirements.yml" <<'YAML'
+roles:
+  - src: geerlingguy.docker
+    version: 8.0.1
+YAML
+    cat > "$work/sub/requirements.yaml" <<'YAML'
+collections:
+  - name: community.general
+YAML
+    cat > "$work/notes.yml" <<'YAML'
+roles:
+  - src: should.not.run
+    version: 1.0.0
+YAML
+    commit_fixtures
+    cd "$work" || return 1
+
+    for runner in "${RUNNERS[@]}"; do
+        try_repo "$runner" block-ansible-galaxy
+        [ "$status" -eq 1 ]
+        [[ "$output$stderr" == *"requirements.yml"* ]]
+        [[ "$output$stderr" == *"sub/requirements.yaml"* ]]
+        [[ "$output$stderr" != *"notes.yml"* ]]
     done
 }

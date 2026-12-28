@@ -1,4 +1,12 @@
 ---
+- id: block-ansible-galaxy
+  name: Block Ansible Galaxy
+  description: Require Ansible collections and roles to use Git sources pinned to commit hashes.
+  entry: hooks/block-ansible-galaxy.sh
+  language: script
+  files: (^|/)requirements\.ya?ml$
+  types: [file, yaml]
+
 - id: check-zero-width-spaces
   name: Check zero width spaces
   description: Forbid files which have one or more zero width spaces (U+200B).

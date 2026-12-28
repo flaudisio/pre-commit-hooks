@@ -4,6 +4,7 @@ bats = "1"
 "pipx:pre-commit" = "4"
 prek = "latest"
 shellcheck = "0.12"
+yq = "4"
 
 [tasks.lint]
 description = "Run lint"
