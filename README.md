@@ -84,7 +84,7 @@ The steps are the same for both runners; substitute `prek` for `pre-commit` wher
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/flaudisio/pre-commit-hooks
-    rev: v0.12.0
+    rev: v0.13.0
     hooks:
       - id: check-ansible-galaxy-requirements
       - id: check-zero-width-spaces
