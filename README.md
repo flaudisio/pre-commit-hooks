@@ -27,13 +27,25 @@ The steps are the same for both runners; substitute `prek` for `pre-commit` wher
    - [Nomad](https://developer.hashicorp.com/nomad/install) (for `nomad-fmt`)
    - [Packer](https://developer.hashicorp.com/packer/install) (for `packer-validate`)
 
-1. Enable the hook. With pre-commit, globally for future repos:
+1. Enable the hook. For global setup, configure Git's template directory:
+
+    ```bash
+    git config --global init.templateDir ~/.git-template
+    ```
+
+    With pre-commit, globally for future repos:
 
     ```bash
     pre-commit init-templatedir -t pre-commit ~/.git-template
     ```
 
-    With prek, inside each repository:
+    With prek, globally for future repos:
+
+    ```bash
+    prek install --git-dir ~/.git-template --allow-missing-config --force
+    ```
+
+    Or inside each repository:
 
     ```bash
     prek install
@@ -64,10 +76,36 @@ repos:
   - repo: https://github.com/flaudisio/pre-commit-hooks
     rev: v0.12.0
     hooks:
+      - id: block-ansible-galaxy
       - id: check-zero-width-spaces
+      - id: nomad-fmt
       - id: packer-validate
         files: ^templates/.+\.json$
 ```
+
+## Developing a hook
+
+1. Install [mise](https://mise.jdx.dev/installing-mise.html).
+
+1. Install required tools:
+
+    ```bash
+    mise install
+    ```
+
+1. Create the hook scripts and configuration in this repository.
+
+1. Go to another repository and use the `try-repo` subcommand:
+
+    ```bash
+    cd ~/path/to/another/repo/
+
+    # Using pre-commit
+    pre-commit try-repo -a -v ~/path/to/pre-commit-hooks example-hook
+
+    # Using prek
+    prek try-repo -a -v ~/path/to/pre-commit-hooks example-hook
+    ```
 
 ## License
 
