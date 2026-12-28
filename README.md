@@ -6,16 +6,26 @@ Miscellaneous hooks for [pre-commit](https://pre-commit.com/) and
 
 ## Hooks available
 
-- `block-ansible-galaxy` - Require Ansible `requirements.yml` collections and roles to use Git
-  sources pinned to commit hashes instead of Ansible Galaxy.
+### `check-ansible-galaxy-requirements`
 
-- `check-zero-width-spaces` - Forbid files which have one or more zero width spaces (U+200B).
+Require Ansible `requirements.yml` collections and roles to use Git sources pinned to commit hashes
+instead of Ansible Galaxy. Both checks are enabled by default.
 
-- `nomad-fmt` - Run [`nomad fmt`](https://developer.hashicorp.com/nomad/commands/fmt) on Nomad
-  manifests.
+- `--no-require-git-sources` - Allow non-Git sources.
+- `--no-require-version-hashes` - Allow versions other than commit hashes.
 
-- `packer-validate` - Run
-  [`packer validate`](https://developer.hashicorp.com/packer/docs/commands/validate) on JSON files.
+### `check-zero-width-spaces`
+
+Forbid files which have one or more zero width spaces (U+200B).
+
+### `nomad-fmt`
+
+Run [`nomad fmt`](https://developer.hashicorp.com/nomad/commands/fmt) on Nomad manifests.
+
+### `packer-validate`
+
+Run [`packer validate`](https://developer.hashicorp.com/packer/docs/commands/validate) on JSON
+files.
 
 ## How to install
 
@@ -76,7 +86,7 @@ repos:
   - repo: https://github.com/flaudisio/pre-commit-hooks
     rev: v0.12.0
     hooks:
-      - id: block-ansible-galaxy
+      - id: check-ansible-galaxy-requirements
       - id: check-zero-width-spaces
       - id: nomad-fmt
       - id: packer-validate

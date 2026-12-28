@@ -8,9 +8,9 @@ entrypoints live in `hooks/` and consumers pin the manifest by git tag (`rev: vX
 
 - `hooks/*.sh` — shell hook entrypoints (`language: script`). pre-commit appends the selected
   filenames as trailing argv, after any `args:` the consumer configured.
-- `hooks/block_ansible_galaxy.py` — Python hook entrypoint installed as the `block-ansible-galaxy`
-  console script via `pyproject.toml`; its PyYAML dependency is declared in
-  `.pre-commit-hooks.yaml`.
+- `hooks/block_ansible_galaxy.py` — Python hook entrypoint installed as the
+  `check-ansible-galaxy-requirements` console script via `pyproject.toml`; its PyYAML dependency
+  is declared in `.pre-commit-hooks.yaml`.
 - `.pre-commit-hooks.yaml` — the published contract (id, entry, `types`/`files` filters,
   `additional_dependencies`). Editing it changes behavior for downstream repos.
 - `pyproject.toml` — minimal packaging and console-script registration required by
@@ -24,9 +24,10 @@ entrypoints live in `hooks/` and consumers pin the manifest by git tag (`rev: vX
 
 - `mise run test` — bats suites in `tests/`. Each hook has its own `<id>.bats` file: shell hooks
   run against the stub binaries in `tests/stubs/` (records argv + cwd, exits via `STUB_EXIT`), so
-  no packer or nomad install is needed, and `block-ansible-galaxy.bats` runs the Python hook with
-  `uv` plus PyYAML. `manifest.bats` installs hooks from `.pre-commit-hooks.yaml` via both
-  `pre-commit try-repo` and `prek try-repo` to check the `types`/`files` filters and dependencies.
+  no packer or nomad install is needed, and `check-ansible-galaxy-requirements.bats` runs the
+  Python hook with `uv` plus PyYAML. `manifest.bats` installs hooks from `.pre-commit-hooks.yaml`
+  via both `pre-commit try-repo` and `prek try-repo` to check the `types`/`files` filters and
+  dependencies.
 - `mise run lint` — lints this repo with prek; CI runs it before the tests.
 - The runners and `uv` are pinned in `mise.toml` (`pipx:pre-commit`, `prek`, `uv`), so
   `mise install` is all a fresh checkout needs before `mise run test`.

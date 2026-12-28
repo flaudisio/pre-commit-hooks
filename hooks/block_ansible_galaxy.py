@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import argparse
 import re
 import sys
 
@@ -20,7 +21,15 @@ def report(filepath, entry, message):
     print(f"{filepath}: {entry}: {message}", file=sys.stderr)
 
 
-def validate_section(filepath, kind, entries, field_name, url_field):
+def validate_section(
+    filepath,
+    kind,
+    entries,
+    field_name,
+    url_field,
+    require_git_sources,
+    require_version_hashes,
+):
     failed = False
     singular = kind[:-1]
     seen = set()
@@ -48,20 +57,21 @@ def validate_section(filepath, kind, entries, field_name, url_field):
         else:
             seen.add(name)
 
-        if field_value != "git":
-            report(filepath, label, f"{field_name} must be 'git' (got '{field_value}')")
-            failed = True
+        if require_git_sources:
+            if field_value != "git":
+                report(filepath, label, f"{field_name} must be 'git' (got '{field_value}')")
+                failed = True
 
-        if not GIT_URL_RE.match(url):
-            report(
-                filepath,
-                label,
-                f"{url_field} must be a Git URL "
-                f"(https://, http://, git+https://, or git@) (got '{url}')",
-            )
-            failed = True
+            if not GIT_URL_RE.match(url):
+                report(
+                    filepath,
+                    label,
+                    f"{url_field} must be a Git URL "
+                    f"(https://, http://, git+https://, or git@) (got '{url}')",
+                )
+                failed = True
 
-        if not COMMIT_RE.fullmatch(version):
+        if require_version_hashes and not COMMIT_RE.fullmatch(version):
             report(
                 filepath,
                 label,
@@ -72,11 +82,27 @@ def validate_section(filepath, kind, entries, field_name, url_field):
     return failed
 
 
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--no-require-git-sources",
+        dest="require_git_sources",
+        action="store_false",
+    )
+    parser.add_argument(
+        "--no-require-version-hashes",
+        dest="require_version_hashes",
+        action="store_false",
+    )
+    parser.add_argument("filepaths", nargs="*")
+    return parser.parse_args(argv)
+
+
 def main(argv=None):
-    filepaths = sys.argv[1:] if argv is None else argv
+    args = parse_args(sys.argv[1:] if argv is None else argv)
     exit_code = 0
 
-    for filepath in filepaths:
+    for filepath in args.filepaths:
         try:
             with open(filepath, encoding="utf-8") as stream:
                 data = yaml.safe_load(stream)
@@ -100,7 +126,15 @@ def main(argv=None):
             if not isinstance(entries, list):
                 entries = [entries]
 
-            if validate_section(filepath, kind, entries, field_name, url_field):
+            if validate_section(
+                filepath,
+                kind,
+                entries,
+                field_name,
+                url_field,
+                args.require_git_sources,
+                args.require_version_hashes,
+            ):
                 exit_code = 1
 
     return exit_code

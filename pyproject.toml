@@ -9,7 +9,7 @@ description = "Miscellaneous hooks for pre-commit and prek"
 requires-python = ">=3.9"
 
 [project.scripts]
-block-ansible-galaxy = "hooks.block_ansible_galaxy:main"
+check-ansible-galaxy-requirements = "hooks.block_ansible_galaxy:main"
 
 [tool.setuptools]
 packages = ["hooks"]

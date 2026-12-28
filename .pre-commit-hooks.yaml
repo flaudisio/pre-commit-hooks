@@ -1,8 +1,8 @@
 ---
-- id: block-ansible-galaxy
-  name: Block Ansible Galaxy
+- id: check-ansible-galaxy-requirements
+  name: Check Ansible Galaxy requirements
   description: Require Ansible collections and roles to use Git sources pinned to commit hashes.
-  entry: block-ansible-galaxy
+  entry: check-ansible-galaxy-requirements
   language: python
   additional_dependencies: ["PyYAML>=6,<7"]
   files: (^|/)requirements\.ya?ml$
