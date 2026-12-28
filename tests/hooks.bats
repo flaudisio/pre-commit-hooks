@@ -13,7 +13,7 @@ setup() {
 }
 
 run_block_ansible_galaxy() {
-    run --separate-stderr uv run --no-project --with 'PyYAML>=6,<7' \
+    run --separate-stderr uv run --quiet --no-project --with 'PyYAML>=6,<7' \
         "$REPO_ROOT/hooks/block_ansible_galaxy.py" "$@"
 }
 
