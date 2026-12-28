@@ -23,7 +23,7 @@ entrypoints live in `hooks/` and consumers pin the manifest by git tag (`rev: vX
 ## Checks
 
 - `mise run test` — bats suites in `tests/`. `hooks.bats` runs each shell script against the stub
-  binaries in `tests/stubs/` (records argv + cwd, exits via `STUB_EXIT`), so no hadolint, packer or
+  binaries in `tests/stubs/` (records argv + cwd, exits via `STUB_EXIT`), so no packer or
   nomad install is needed, and runs the Python hook with `uv` plus PyYAML. `manifest.bats` installs
   hooks from `.pre-commit-hooks.yaml` via both `pre-commit try-repo` and `prek try-repo` to check
   the `types`/`files` filters and dependencies.
@@ -41,11 +41,9 @@ entrypoints live in `hooks/` and consumers pin the manifest by git tag (`rev: vX
 
 ## Hook script conventions
 
-- Exit non-zero on any failure but keep scanning the remaining files; `hadolint.sh`,
+- Exit non-zero on any failure but keep scanning the remaining files;
   `check-zero-width-spaces.sh`, `packer-validate.sh` and `block_ansible_galaxy.py` accumulate
   failures instead of exiting early.
-- `hadolint.sh` parses leading `-*` arguments because the runner passes consumer `args:` before the
-  file list; `add_hadolint_arg` splits a single `"--param value"` token into two argv entries.
 - `packer-validate.sh` `pushd`s into each template's directory because Packer resolves relative
   paths from there.
 - New shell hooks need the executable bit — `language: script` fails without it — plus an entry

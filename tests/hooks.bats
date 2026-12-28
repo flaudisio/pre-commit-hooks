@@ -3,7 +3,7 @@
 bats_require_minimum_version 1.5.0
 
 # Script-level tests: each hook runs directly against a stubbed tool, so no
-# hadolint, packer or nomad binary is required.
+# packer or nomad binary is required.
 
 REPO_ROOT="$( cd "$BATS_TEST_DIRNAME/.." && pwd )"
 
@@ -45,35 +45,6 @@ run_block_ansible_galaxy() {
 
     [ "$status" -eq 0 ]
     [ -z "$output" ]
-}
-
-@test "hadolint: splits a spaced arg into two argv entries" {
-    run "$REPO_ROOT/hooks/hadolint.sh" "--ignore DL3013" "--config x.yaml" Dockerfile
-
-    [ "$status" -eq 0 ]
-    [ "$( cat "$STUB_LOG" )" = $'hadolint|'"$PWD"$'|--ignore DL3013 --config x.yaml Dockerfile' ]
-}
-
-@test "hadolint: keeps --flag=value as a single entry" {
-    run "$REPO_ROOT/hooks/hadolint.sh" --trusted-registry=registry.example.com:5000 Dockerfile
-
-    [ "$status" -eq 0 ]
-    [ "$( cat "$STUB_LOG" )" = \
-        "hadolint|$PWD|--trusted-registry=registry.example.com:5000 Dockerfile" ]
-}
-
-@test "hadolint: fails when any file fails, having checked all of them" {
-    STUB_EXIT=1 run "$REPO_ROOT/hooks/hadolint.sh" a.Dockerfile b.Dockerfile
-
-    [ "$status" -eq 1 ]
-    [ "$( grep -c '^hadolint|' "$STUB_LOG" )" -eq 2 ]
-}
-
-@test "hadolint: succeeds without arguments" {
-    run "$REPO_ROOT/hooks/hadolint.sh"
-
-    [ "$status" -eq 0 ]
-    [ ! -e "$STUB_LOG" ]
 }
 
 @test "packer-validate: runs packer from the template's directory" {

@@ -11,12 +11,6 @@ Miscellaneous hooks for [pre-commit](https://pre-commit.com/) and
 
 - `check-zero-width-spaces` - Forbid files which have one or more zero width spaces (U+200B).
 
-- `hadolint` - Run [Hadolint](https://github.com/hadolint/hadolint) on Dockerfiles.
-  - You may use any Hadolint CLI argument, e.g.
-    [`--config example.yaml`](https://github.com/hadolint/hadolint#configure),
-    [`--ignore RULE`](https://github.com/hadolint/hadolint#rules),
-    `--trusted-registry REGISTRY`, etc. See the [example](#full-example) below.
-
 - `nomad-fmt` - Run [`nomad fmt`](https://developer.hashicorp.com/nomad/commands/fmt) on Nomad
   manifests.
 
@@ -30,7 +24,6 @@ The steps are the same for both runners; substitute `prek` for `pre-commit` wher
 1. Install dependencies:
    - [pre-commit](https://pre-commit.com/#install) or
      [prek](https://github.com/j178/prek#installation)
-   - [Hadolint](https://github.com/hadolint/hadolint/releases) (for `hadolint`)
    - [Nomad](https://developer.hashicorp.com/nomad/install) (for `nomad-fmt`)
    - [Packer](https://developer.hashicorp.com/packer/install) (for `packer-validate`)
 
@@ -72,13 +65,6 @@ repos:
     rev: v0.12.0
     hooks:
       - id: check-zero-width-spaces
-      - id: hadolint
-        args:
-          - --config .hadolint.strict.yaml
-          - --ignore DL3013
-          - --ignore DL3018
-          - --trusted-registry registry.example.com:5000
-        exclude: ^cookiecutter/.+/Dockerfile$
       - id: packer-validate
         files: ^templates/.+\.json$
 ```

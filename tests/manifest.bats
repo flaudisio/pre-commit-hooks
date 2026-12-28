@@ -49,21 +49,6 @@ try_repo() {
     done
 }
 
-@test "manifest: hadolint runs on Dockerfiles only" {
-    printf 'FROM alpine\n' > "$work/Dockerfile"
-    printf 'notes\n' > "$work/notes.txt"
-    commit_fixtures
-    cd "$work" || return 1
-
-    for runner in "${RUNNERS[@]}"; do
-        : > "$STUB_LOG"
-        try_repo "$runner" hadolint
-        [ "$status" -eq 0 ]
-        [ "$( grep -c 'Dockerfile' "$STUB_LOG" )" -eq 1 ]
-        [ "$( grep -c 'notes.txt' "$STUB_LOG" )" -eq 0 ]
-    done
-}
-
 @test "manifest: nomad-fmt runs on Nomad manifests only" {
     echo 'job "a" {}' > "$work/main.nomad.hcl"
     printf 'notes\n' > "$work/notes.txt"
